@@ -1,21 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
-#include <mysql.h>
-
-MYSQL *conn;   // one connection, used by every service
-
-void connectDB() {
-    conn = mysql_init(NULL);
-    if (conn == NULL) {
-        printf("mysql_init failed\n");
-        exit(1);
-    }
-    if (mysql_real_connect(conn, "127.0.0.1", "collegeuser", "college123",
-                           "college", 3306, NULL, 0) == NULL) {
-        printf("Connection failed: %s\n", mysql_error(conn));
-        exit(1);
-    }
-}
+#include <string.h>
 
 void clearInput() {
     int c = getchar();
@@ -37,14 +22,12 @@ void readLine(char str[], int size) {
         clearInput();
 }
 
-#include "employee.c"   // must come first
-#include "course.c"     // uses employee functions
-#include "student.c"    // uses course functions
-
+#include "employee.c"   
+#include "course.c"     
+#include "student.c"    
 int main() {
     int choice;
 
-    connectDB();
     loadEmployees();
     loadCourses();
     loadStudents();
@@ -60,7 +43,7 @@ int main() {
             case 1: employeeMenu(); break;
             case 2: courseMenu();   break;
             case 3: studentMenu();  break;
-            case 0: mysql_close(conn); printf("Bye\n"); break;
+            case 0: printf("Bye\n"); break;
             default: printf("Invalid choice\n");
         }
     } while (choice != 0);
