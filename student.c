@@ -1,5 +1,3 @@
-#include <stdio.h>
-#include <string.h>
 #include <ctype.h>
 
 #define MAX_STUDENTS 100
@@ -12,26 +10,6 @@ struct Student
     int year;
     int course_id;
 };
-void clearInput();
-void readLine(char *str, int size);
-int findCourse(int course_id); // Forward declaration for course lookup
-void readLine(char *str, int size)
-{
-    if (fgets(str, size, stdin) != NULL)
-    {
-        size_t len = strlen(str);
-        if (len > 0 && str[len - 1] == '\n')
-        {
-            str[len - 1] = '\0';
-        }
-    }
-}
-void clearInput()
-{
-    int c;
-    while ((c = getchar()) != '\n' && c != EOF)
-        ;
-}
 
 struct Student students[MAX_STUDENTS];
 int studentCount = 0;
@@ -62,18 +40,8 @@ void displayStudent(int i)
 
 void loadStudents()
 {
-    studentCount = 10;
+    studentCount = 0;
 
-    students[0] = (struct Student){1001, "Aarav Mehta", "9100000001", 1, 101};
-    students[1] = (struct Student){1002, "Diya Shah", "9100000002", 2, 101};
-    students[2] = (struct Student){1003, "Rohan Gupta", "9100000003", 3, 101};
-    students[3] = (struct Student){1004, "Ananya Iyer", "9100000004", 1, 102};
-    students[4] = (struct Student){1005, "Kabir Singh", "9100000005", 2, 102};
-    students[5] = (struct Student){1006, "Isha Nair", "9100000006", 1, 103};
-    students[6] = (struct Student){1007, "Arjun Reddy", "9100000007", 2, 103};
-    students[7] = (struct Student){1008, "Meera Joshi", "9100000008", 1, 104};
-    students[8] = (struct Student){1009, "Sahil Khan", "9100000009", 2, 104};
-    students[9] = (struct Student){1010, "Tanvi Rane", "9100000010", 3, 104};
 }
 
 void addStudent()
@@ -197,7 +165,8 @@ void searchStudent()
 
 void updateStudent()
 {
-    int id, index, choice, newCourseId;
+    int id, index, choice, newCourseId, newYear, i, valid;
+    char newPhone[11];
 
     printf("\nEnter Student ID to update: ");
     scanf("%d", &id);
@@ -235,24 +204,27 @@ void updateStudent()
 
             case 2:
                 printf("Enter New Phone: ");
-                readLine(students[index].phone,
-                         sizeof(students[index].phone));
+                readLine(newPhone, sizeof(newPhone));
 
-                if (strlen(students[index].phone) != 10)
+                valid = (strlen(newPhone) == 10);
+                for (i = 0; valid && i < 10; i++)
                 {
-                    printf("\nInvalid phone number! Keeping old number.\n");
-                    break;
+                    if (!isdigit((unsigned char)newPhone[i]))
+                    {
+                        valid = 0;
+                    }
                 }
 
+                if (!valid)
                 {
-                    int i, valid = 1;
-
-                    for (i = 0; i < 10; i++)
-                    {
-                        if (!isdigit((unsigned char)students[index].phone[i]))
-                        {
-                            valid = 0;
-                            break;
+                    printf("\nInvalid phone number! Keeping old number.\n");
+                }
+                else
+                {
+                    strcpy(students[index].phone, newPhone);
+                    printf("\nPhone updated!\n");
+                }
+                break;
                         }
                     }
 
@@ -267,18 +239,19 @@ void updateStudent()
                 break;
 
             case 3:
-                printf("Enter New Year: ");
-                scanf("%d", &students[index].year);
+                printf("Enter New Year (1, 2 or 3): ");
+                scanf("%d", &newYear);
                 clearInput();
 
-                if (students[index].year < 1 ||
-                    students[index].year > 3)
+                if (newYear < 1 || newYear > 3)
                 {
-                    printf("\nInvalid year! Please update again.\n");
-                    break;
+                    printf("\nInvalid year! Year not changed.\n");
                 }
-
-                printf("\nYear updated!\n");
+                else
+                {
+                    students[index].year = newYear;
+                    printf("\nYear updated!\n");
+                }
                 break;
 
             case 4:
@@ -396,14 +369,4 @@ void studentMenu()
         }
 
     } while (choice != 0);
-}
-int findCourse(int course_id)
-{
-    return 1;
-}
-
-int main()
-{
-    studentMenu();
-    return 0;
 }
