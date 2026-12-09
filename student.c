@@ -114,6 +114,7 @@ void addStudent()
     printf("\nStudent added successfully!\n");
 }
 
+
 void viewStudents()
 {
     int i;
@@ -124,22 +125,20 @@ void viewStudents()
         return;
     }
 
-    printf("\n============================================================\n");
-    printf("%-10s %-20s %-15s %-10s %-10s\n",
+    printf("\n========== STUDENT RECORDS ==========\n");
+
+    printf("%-8s %-20s %-12s %-8s %-10s\n",
            "ID", "Name", "Phone", "Year", "Course ID");
-    printf("============================================================\n");
 
     for (i = 0; i < studentCount; i++)
     {
-        printf("%-10d %-20s %-15s %-10d %-10d\n",
+        printf("%-8d %-20.20s %-12s %-8d %-10d\n",
                students[i].id,
                students[i].name,
                students[i].phone,
                students[i].year,
                students[i].course_id);
     }
-
-    printf("============================================================\n");
 }
 
 void searchStudent()

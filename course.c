@@ -75,17 +75,20 @@ void printCourse(struct Course *course) {
     printf("Teacher ID : %d\n", course->teacher_id);
 }
 
+
 void printAllCourses() {
     if (courseCount == 0) {
         printf("No courses added yet.\n");
         return;
     }
 
-    printf("%-8s %-20s %-12s %-10s %-10s\n",
-           "ID", "NAME", "DURATION", "FEES", "TEACHER ID");
+    printf("\n========== COURSE RECORDS ==========\n");
+
+    printf("%-8s %-20s %-15s %-12s %-12s\n",
+           "ID", "Name", "Duration", "Fees", "Teacher ID");
 
     for (int i = 0; i < courseCount; i++) {
-        printf("%-8d %-20s %-12d %-10d %-10d\n",
+        printf("%-8d %-20.20s %-15d %-12d %-12d\n",
                courses[i].id,
                courses[i].name,
                courses[i].duration_months,
