@@ -11,11 +11,9 @@ struct Employee
     char phone[11];
 };
 
-// Global Employee Array
 struct Employee employees[MAX_EMPLOYEES];
 int employeeCount = 0;
 
-// Find Employee By ID
 int findEmployee(int id)
 {
     int i;
@@ -34,11 +32,8 @@ int findEmployee(int id)
 void loadEmployees()
 {
     employeeCount = 0;
-
-    // MYSQL LATER: replace this with a SELECT that fills the array
 }
 
-// Employee Menu
 void employeeMenu()
 {
     int choice, id, pos, i, field;
@@ -59,7 +54,6 @@ void employeeMenu()
 
         switch (choice)
         {
-            // ADD EMPLOYEE
             case 1:
 
                 if (employeeCount >= MAX_EMPLOYEES)
