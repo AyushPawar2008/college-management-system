@@ -225,18 +225,6 @@ void updateStudent()
                     printf("\nPhone updated!\n");
                 }
                 break;
-                        }
-                    }
-
-                    if (!valid)
-                    {
-                        printf("\nInvalid phone number! Please update again.\n");
-                        break;
-                    }
-                }
-
-                printf("\nPhone updated!\n");
-                break;
 
             case 3:
                 printf("Enter New Year (1, 2 or 3): ");
