@@ -21,11 +21,7 @@ int findCourse(int id) {
 }
 
 void loadCourses() {
-    courses[0] = (struct Course){101, "BCA",   36,  90000, 1};
-    courses[1] = (struct Course){102, "BBA",   36,  80000, 2};
-    courses[2] = (struct Course){103, "MCA",   24, 120000, 3};
-    courses[3] = (struct Course){104, "B.Com", 36,  60000, 4};
-    courseCount = 4;
+    courseCount = 0;
 }
 
 void addCourse() {
