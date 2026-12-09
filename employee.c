@@ -1,12 +1,4 @@
-#include <stdio.h>
-#include <string.h>
-
 #define MAX_EMPLOYEES 100
-
-void clearInput(void);
-void readLine(char *buffer, int size);
-
-// Employee Structure
 struct Employee
 {
     int id;
@@ -39,62 +31,11 @@ int findEmployee(int id)
     return -1;
 }
 
-// Load Employee Records
 void loadEmployees()
 {
-    employeeCount = 5;
+    employeeCount = 0;
 
-    // Employee 1
-    employees[0].id = 1;
-    strcpy(employees[0].name, "Adtiya Hindurao");
-    employees[0].dept_id = 1;
-    strcpy(employees[0].address, "Badlapur, Thane");
-    strcpy(employees[0].post, "Professor");
-    employees[0].age = 45;
-    employees[0].salary = 85000;
-    strcpy(employees[0].phone, "9820011111");
-
-    // Employee 2
-    employees[1].id = 2;
-    strcpy(employees[1].name, "Pratik Kaduskar");
-    employees[1].dept_id = 2;
-    strcpy(employees[1].address, "Ghansoli, Navi Mumbai");
-    strcpy(employees[1].post, "Associate Professor");
-    employees[1].age = 40;
-    employees[1].salary = 72000;
-    strcpy(employees[1].phone, "9820022222");
-
-    // Employee 3
-    employees[2].id = 3;
-    strcpy(employees[2].name, "Yuvraj Beloshe");
-    employees[2].dept_id = 1;
-    strcpy(employees[2].address, "Koparkhairane");
-    strcpy(employees[2].post, "Assistant Professor");
-    employees[2].age = 35;
-    employees[2].salary = 60000;
-    strcpy(employees[2].phone, "9820033333");
-
-    // Employee 4
-    employees[3].id = 4;
-    strcpy(employees[3].name, "Mehul Kadam");
-    employees[3].dept_id = 3;
-    strcpy(employees[3].address, "Vashi");
-    strcpy(employees[3].post, "Lecturer");
-    employees[3].age = 32;
-    employees[3].salary = 50000;
-    strcpy(employees[3].phone, "9820044444");
-
-    // Employee 5
-    employees[4].id = 5;
-    strcpy(employees[4].name, "Vikram Joshi");
-    employees[4].dept_id = 4;
-    strcpy(employees[4].address, "Dadar, Mumbai");
-    strcpy(employees[4].post, "Librarian");
-    employees[4].age = 38;
-    employees[4].salary = 35000;
-    strcpy(employees[4].phone, "9820055555");
-
-    // MYSQL LATER
+    // MYSQL LATER: replace this with a SELECT that fills the array
 }
 
 // Employee Menu
@@ -168,7 +109,6 @@ void employeeMenu()
                 printf("\nEmployee added successfully!\n");
                 break;
 
-            // VIEW ALL EMPLOYEES
             case 2:
 
                 if (employeeCount == 0)
@@ -198,7 +138,6 @@ void employeeMenu()
 
                 break;
 
-            // SEARCH EMPLOYEE
             case 3:
 
                 printf("Enter Employee ID: ");
@@ -226,7 +165,6 @@ void employeeMenu()
 
                 break;
 
-            // UPDATE EMPLOYEE
             case 4:
 
                 printf("Enter Employee ID to update: ");
@@ -319,7 +257,6 @@ void employeeMenu()
 
                 break;
 
-            // DELETE EMPLOYEE
             case 5:
 
                 do
@@ -359,42 +296,9 @@ void employeeMenu()
                 printf("Returning to Administration Menu...\n");
                 break;
 
-            default:
+              default:
                 printf("Invalid choice! Try again.\n");
         }
 
-        void clearInput(void) {
-    int c;
-    while ((c = getchar()) != '\n' && c != EOF) {
-    }
-}
-
-void readLine(char *buffer, int size) {
-    if (fgets(buffer, size, stdin) != NULL) {
-        buffer[strcspn(buffer, "\n")] = '\0';
-    }
-}
-
-int main(void) {
-    employeeMenu();
-    return 0;
-}
-
     } while (choice != 0);
-} 
-int main(void) {
-    employeeMenu();
-    return 0;
-}
-
-void clearInput(void) {
-    int c;
-    while ((c = getchar()) != '\n' && c != EOF) {
-    }
-}
-
-void readLine(char *buffer, int size) {
-    if (fgets(buffer, size, stdin) != NULL) {
-        buffer[strcspn(buffer, "\n")] = '\0';
-    }
 }
