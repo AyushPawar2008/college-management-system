@@ -1,25 +1,147 @@
-CREATE DATABASE college;
-USE college;
+-- MySQL dump 10.13  Distrib 8.0.46, for Win64 (x86_64)
+--
+-- Host: localhost    Database: college
+-- ------------------------------------------------------
+-- Server version	8.0.46
 
-CREATE TABLE employee (
-    id INT PRIMARY KEY, name VARCHAR(50) NOT NULL, dept_id INT,
-    address VARCHAR(100), post VARCHAR(30), age INT, salary INT, phone VARCHAR(10)
-);
+/*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
+/*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
+/*!40101 SET @OLD_COLLATION_CONNECTION=@@COLLATION_CONNECTION */;
+/*!50503 SET NAMES utf8mb4 */;
+/*!40103 SET @OLD_TIME_ZONE=@@TIME_ZONE */;
+/*!40103 SET TIME_ZONE='+00:00' */;
+/*!40014 SET @OLD_UNIQUE_CHECKS=@@UNIQUE_CHECKS, UNIQUE_CHECKS=0 */;
+/*!40014 SET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0 */;
+/*!40101 SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO' */;
+/*!40111 SET @OLD_SQL_NOTES=@@SQL_NOTES, SQL_NOTES=0 */;
 
-CREATE TABLE course (
-    id INT PRIMARY KEY, name VARCHAR(50) NOT NULL, duration_months INT, fees INT,
-    teacher_id INT,
-    FOREIGN KEY (teacher_id) REFERENCES employee(id)
-);
+--
+-- Table structure for table `course`
+--
 
-CREATE TABLE student (
-    id INT PRIMARY KEY, name VARCHAR(50) NOT NULL, phone VARCHAR(10), year INT,
-    course_id INT,
-    FOREIGN KEY (course_id) REFERENCES course(id)
-);
+DROP TABLE IF EXISTS `course`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `course` (
+  `id` int NOT NULL,
+  `name` varchar(50) NOT NULL,
+  `duration_months` int DEFAULT NULL,
+  `fees` int DEFAULT NULL,
+  `teacher_id` int DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `teacher_id` (`teacher_id`),
+  CONSTRAINT `course_ibfk_1` FOREIGN KEY (`teacher_id`) REFERENCES `employee` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
 
-CREATE USER 'collegeuser'@'localhost' IDENTIFIED BY 'college123';
-CREATE USER 'collegeuser'@'127.0.0.1' IDENTIFIED BY 'college123';
-GRANT ALL PRIVILEGES ON college.* TO 'collegeuser'@'localhost';
-GRANT ALL PRIVILEGES ON college.* TO 'collegeuser'@'127.0.0.1';
-FLUSH PRIVILEGES;
+--
+-- Dumping data for table `course`
+--
+
+LOCK TABLES `course` WRITE;
+/*!40000 ALTER TABLE `course` DISABLE KEYS */;
+INSERT INTO `course` VALUES (101,'BCA',36,30000,1),(102,'BBA',36,35000,2),(103,'MCA',36,50000,3),(104,'MBA',24,65000,3),(105,'M.Tech',24,70000,4);
+/*!40000 ALTER TABLE `course` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `employee`
+--
+
+DROP TABLE IF EXISTS `employee`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `employee` (
+  `id` int NOT NULL,
+  `name` varchar(100) DEFAULT NULL,
+  `dept_id` int DEFAULT NULL,
+  `address` varchar(150) DEFAULT NULL,
+  `post` varchar(50) DEFAULT NULL,
+  `age` int DEFAULT NULL,
+  `salary` decimal(10,2) DEFAULT NULL,
+  `phone` varchar(15) DEFAULT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `employee`
+--
+
+LOCK TABLES `employee` WRITE;
+/*!40000 ALTER TABLE `employee` DISABLE KEYS */;
+INSERT INTO `employee` VALUES (1,'Rahul Sharma',1,'Pune','HOD',40,50000.00,'9876543210'),(2,'Priya Deshmukh',2,'Mumbai','Assistant Professor',35,40000.00,'9876543211'),(3,'Amit Patil',1,'Pune','Lecturer',32,35000.00,'9876543212'),(4,'Sneha Kulkarni',3,'Nashik','Professor',38,45000.00,'9876543213'),(5,'Vikram Joshi',2,'Mumbai','Lecturer',30,32000.00,'9876543214');
+/*!40000 ALTER TABLE `employee` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `student`
+--
+
+DROP TABLE IF EXISTS `student`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `student` (
+  `id` int NOT NULL,
+  `name` varchar(50) NOT NULL,
+  `phone` varchar(10) DEFAULT NULL,
+  `year` int DEFAULT NULL,
+  `course_id` int DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `student_ibfk_1` (`course_id`),
+  CONSTRAINT `student_ibfk_1` FOREIGN KEY (`course_id`) REFERENCES `course` (`id`) ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `student`
+--
+
+LOCK TABLES `student` WRITE;
+/*!40000 ALTER TABLE `student` DISABLE KEYS */;
+INSERT INTO `student` VALUES (1,'Rahul','9999999999',1,101),(2,'Priya','9876543211',3,102),(4,'Sneha','9876543213',1,104);
+/*!40000 ALTER TABLE `student` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Temporary view structure for view `student_details`
+--
+
+DROP TABLE IF EXISTS `student_details`;
+/*!50001 DROP VIEW IF EXISTS `student_details`*/;
+SET @saved_cs_client     = @@character_set_client;
+/*!50503 SET character_set_client = utf8mb4 */;
+/*!50001 CREATE VIEW `student_details` AS SELECT 
+ 1 AS `id`,
+ 1 AS `student_name`,
+ 1 AS `course_name`*/;
+SET character_set_client = @saved_cs_client;
+
+--
+-- Final view structure for view `student_details`
+--
+
+/*!50001 DROP VIEW IF EXISTS `student_details`*/;
+/*!50001 SET @saved_cs_client          = @@character_set_client */;
+/*!50001 SET @saved_cs_results         = @@character_set_results */;
+/*!50001 SET @saved_col_connection     = @@collation_connection */;
+/*!50001 SET character_set_client      = utf8mb4 */;
+/*!50001 SET character_set_results     = utf8mb4 */;
+/*!50001 SET collation_connection      = utf8mb4_unicode_ci */;
+/*!50001 CREATE ALGORITHM=UNDEFINED */
+/*!50013 DEFINER=`root`@`localhost` SQL SECURITY DEFINER */
+/*!50001 VIEW `student_details` AS select `s`.`id` AS `id`,`s`.`name` AS `student_name`,`c`.`name` AS `course_name` from (`student` `s` join `course` `c` on((`s`.`course_id` = `c`.`id`))) */;
+/*!50001 SET character_set_client      = @saved_cs_client */;
+/*!50001 SET character_set_results     = @saved_cs_results */;
+/*!50001 SET collation_connection      = @saved_col_connection */;
+/*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
+
+/*!40101 SET SQL_MODE=@OLD_SQL_MODE */;
+/*!40014 SET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS */;
+/*!40014 SET UNIQUE_CHECKS=@OLD_UNIQUE_CHECKS */;
+/*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
+/*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
+/*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
+/*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
+
+-- Dump completed on 2026-12-09 16:11:34
