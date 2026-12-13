@@ -7,7 +7,7 @@
 - **Aayush Dhumal** – [aayushdhumal150-hash](https://github.com/aayushdhumal150-hash)
 - **Pratik Kaduskar** – [PratikKaduskar-23](https://github.com/PratikKaduskar-23)
 - **Yuvraj Beloshe** – [yuvrajbeloshe19-hue](https://github.com/yuvrajbeloshe19-hue)
-- **Varun Thakur** – [Add GitHub Username]
+- **Varun Thakur** – [varunthakur2203-eng](https://github.com/varunthakur2203-eng)
 
 ## PROJECT OVERVIEW
 
