@@ -1,7 +1,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-
+#include <mysql.h>
+MYSQL *conn = NULL;
 void clearInput() {
     int c = getchar();
     while (c != '\n' && c != EOF)
@@ -21,16 +22,36 @@ void readLine(char str[], int size) {
     else
         clearInput();
 }
+int connectDB()
+{
+    conn = mysql_init(NULL);
 
+    if (conn == NULL)
+    {
+        printf("MySQL initialization failed!\n");
+        return 0;
+    }
+
+    if (mysql_real_connect(conn, "localhost", "collegeuser","college123", "college", 3306,NULL, 0) == NULL)
+    {
+        printf("Connection failed: %s\n", mysql_error(conn));
+        mysql_close(conn);
+        conn = NULL;
+        return 0;
+    }
+
+    printf("Connected to MySQL successfully!\n");
+    return 1;
+}
 #include "employee.c"   
 #include "course.c"     
 #include "student.c"    
 int main() {
     int choice;
-
-    loadEmployees();
-    loadCourses();
-    loadStudents();
+    if (!connectDB())
+    {
+        return 1;
+    }
 
     do {
         printf("\n===== ADMINISTRATION =====\n");
@@ -47,6 +68,6 @@ int main() {
             default: printf("Invalid choice\n");
         }
     } while (choice != 0);
-
+mysql_close(conn);
     return 0;
 }
