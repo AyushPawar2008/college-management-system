@@ -190,7 +190,7 @@ void searchCourse()
 
 void updateCourse()
 {
-    int id, pos, choice;
+    int id, pos, choice, valid;
     struct Course updated;
 
     printf("Enter Course ID to update: ");
@@ -219,7 +219,7 @@ void updateCourse()
 
         scanf("%d", &choice);
         clearInput();
-
+        valid = 1;
         switch (choice)
         {
             case 1:
@@ -248,6 +248,7 @@ void updateCourse()
                 {
                     printf("Teacher not found!\n");
                     updated = courses[pos];
+                    valid = 0;
                 }
                 break;
 
@@ -259,7 +260,7 @@ void updateCourse()
                 break;
         }
 
-        if (choice >= 1 && choice <= 4)
+        if (choice >= 1 && choice <= 4 && valid)
         {
             if (saveCourse(updated))
             {
