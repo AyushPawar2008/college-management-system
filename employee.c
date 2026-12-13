@@ -234,7 +234,7 @@ void searchEmployee()
 
 void updateEmployee()
 {
-    int id, pos, field;
+    int id, pos, field, valid;
     struct Employee updated;
 
     printf("Enter Employee ID to update: ");
@@ -265,7 +265,7 @@ void updateEmployee()
         printf("Enter your choice: ");
         scanf("%d", &field);
         clearInput();
-
+        valid = 1;
         switch (field)
         {
             case 1:
@@ -309,6 +309,7 @@ void updateEmployee()
                 {
                     printf("Phone number must contain exactly 10 digits!\n");
                     updated = employees[pos];
+                    valid = 0;
                 }
                 break;
 
@@ -319,7 +320,7 @@ void updateEmployee()
                 printf("Invalid choice!\n");
         }
 
-        if (field >= 1 && field <= 7)
+        if (field >= 1 && field <= 7 && valid)
         {
             if (saveEmployee(updated))
             {
