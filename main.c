@@ -52,7 +52,9 @@ int main() {
     {
         return 1;
     }
-
+loadEmployees();
+loadCourses();
+loadStudents();
     do {
         printf("\n===== ADMINISTRATION =====\n");
         printf("1. Employee services\n2. Course services\n3. Student services\n0. Exit\n");
