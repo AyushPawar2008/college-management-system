@@ -1,106 +1,376 @@
-#include <stdio.h>
-#include <string.h>
-
-#define MAX_EMPLOYEES 100
-
-void clearInput(void);
-void readLine(char *buffer, int size);
-
-// Employee Structure
-struct Employee
-{
-    int id;
-    char name[50];
-    int dept_id;
-    char address[100];
-    char post[30];
-    int age;
-    int salary;
-    char phone[11];
-};
-
-// Global Employee Array
-struct Employee employees[MAX_EMPLOYEES];
-int employeeCount = 0;
-
-// Find Employee By ID
 int findEmployee(int id)
 {
-    int i;
+    char query[100];
+    MYSQL_RES *result;
+    MYSQL_ROW row;
 
-    for (i = 0; i < employeeCount; i++)
+    sprintf(query, "SELECT id FROM employee WHERE id = %d", id);
+
+    if (mysql_query(conn, query) != 0)
     {
-        if (employees[i].id == id)
-        {
-            return i;
-        }
+        printf("Database error: %s\n", mysql_error(conn));
+        return -1;
     }
 
-    return -1;
+    result = mysql_store_result(conn);
+
+    if (result == NULL)
+        return -1;
+
+    row = mysql_fetch_row(result);
+
+    if (row != NULL)
+    {
+        mysql_free_result(result);
+        return 0;   
+    }
+
+    mysql_free_result(result);
+    return -1;      
 }
 
-// Load Employee Records
-void loadEmployees()
+void printEmployee(MYSQL_ROW row)
 {
-    employeeCount = 5;
-
-    // Employee 1
-    employees[0].id = 1;
-    strcpy(employees[0].name, "Adtiya Hindurao");
-    employees[0].dept_id = 1;
-    strcpy(employees[0].address, "Badlapur, Thane");
-    strcpy(employees[0].post, "Professor");
-    employees[0].age = 45;
-    employees[0].salary = 85000;
-    strcpy(employees[0].phone, "9820011111");
-
-    // Employee 2
-    employees[1].id = 2;
-    strcpy(employees[1].name, "Pratik Kaduskar");
-    employees[1].dept_id = 2;
-    strcpy(employees[1].address, "Ghansoli, Navi Mumbai");
-    strcpy(employees[1].post, "Associate Professor");
-    employees[1].age = 40;
-    employees[1].salary = 72000;
-    strcpy(employees[1].phone, "9820022222");
-
-    // Employee 3
-    employees[2].id = 3;
-    strcpy(employees[2].name, "Yuvraj Beloshe");
-    employees[2].dept_id = 1;
-    strcpy(employees[2].address, "Koparkhairane");
-    strcpy(employees[2].post, "Assistant Professor");
-    employees[2].age = 35;
-    employees[2].salary = 60000;
-    strcpy(employees[2].phone, "9820033333");
-
-    // Employee 4
-    employees[3].id = 4;
-    strcpy(employees[3].name, "Mehul Kadam");
-    employees[3].dept_id = 3;
-    strcpy(employees[3].address, "Vashi");
-    strcpy(employees[3].post, "Lecturer");
-    employees[3].age = 32;
-    employees[3].salary = 50000;
-    strcpy(employees[3].phone, "9820044444");
-
-    // Employee 5
-    employees[4].id = 5;
-    strcpy(employees[4].name, "Vikram Joshi");
-    employees[4].dept_id = 4;
-    strcpy(employees[4].address, "Dadar, Mumbai");
-    strcpy(employees[4].post, "Librarian");
-    employees[4].age = 38;
-    employees[4].salary = 35000;
-    strcpy(employees[4].phone, "9820055555");
-
-    // MYSQL LATER
+    printf("\n========== EMPLOYEE DETAILS ==========\n");
+    printf("ID            : %s\n", row[0]);
+    printf("Name          : %s\n", row[1]);
+    printf("Department ID : %s\n", row[2] ? row[2] : "");
+    printf("Address       : %s\n", row[3] ? row[3] : "");
+    printf("Post          : %s\n", row[4] ? row[4] : "");
+    printf("Age           : %s\n", row[5] ? row[5] : "");
+    printf("Salary        : %s\n", row[6] ? row[6] : "");
+    printf("Phone         : %s\n", row[7] ? row[7] : "");
 }
 
-// Employee Menu
+void addEmployee()
+{
+    int id, dept_id, age, salary;
+
+    char name[50];
+    char address[100];
+    char post[30];
+    char phone[11];
+
+    char escName[101];
+    char escAddress[201];
+    char escPost[61];
+    char escPhone[21];
+
+    char query[1000];
+
+    printf("Enter Employee ID: ");
+    scanf("%d", &id);
+    clearInput();
+
+    if (findEmployee(id) != -1)
+    {
+        printf("Employee ID already exists!\n");
+        return;
+    }
+
+    printf("Enter Name: ");
+    readLine(name, sizeof(name));
+
+    printf("Enter Department ID: ");
+    scanf("%d", &dept_id);
+    clearInput();
+
+    printf("Enter Address: ");
+    readLine(address, sizeof(address));
+
+    printf("Enter Post: ");
+    readLine(post, sizeof(post));
+
+    printf("Enter Age: ");
+    scanf("%d", &age);
+    clearInput();
+
+    printf("Enter Salary: ");
+    scanf("%d", &salary);
+    clearInput();
+
+    printf("Enter Phone Number: ");
+    readLine(phone, sizeof(phone));
+
+    mysql_real_escape_string(conn, escName, name, strlen(name));
+    mysql_real_escape_string(conn, escAddress, address, strlen(address));
+    mysql_real_escape_string(conn, escPost, post, strlen(post));
+    mysql_real_escape_string(conn, escPhone, phone, strlen(phone));
+
+    snprintf(query, sizeof(query),
+        "INSERT INTO employee "
+        "(id, name, dept_id, address, post, age, salary, phone) "
+        "VALUES (%d, '%s', %d, '%s', '%s', %d, %d, '%s')",
+        id, escName, dept_id, escAddress, escPost,
+        age, salary, escPhone);
+
+    if (mysql_query(conn, query) == 0)
+        printf("\nEmployee added successfully!\n");
+    else
+        printf("Error adding employee: %s\n", mysql_error(conn));
+}
+
+void viewEmployees()
+{
+    MYSQL_RES *result;
+    MYSQL_ROW row;
+
+    if (mysql_query(conn, "SELECT * FROM employee") != 0)
+    {
+        printf("Database error: %s\n", mysql_error(conn));
+        return;
+    }
+
+    result = mysql_store_result(conn);
+
+    if (result == NULL)
+        return;
+
+    if (mysql_num_rows(result) == 0)
+    {
+        printf("\nNo employees found!\n");
+        mysql_free_result(result);
+        return;
+    }
+
+    printf("\n========== EMPLOYEE RECORDS ==========\n");
+
+    printf("%-5s %-20s %-8s %-25s %-22s %-5s %-10s %-12s\n",
+           "ID", "Name", "Dept", "Address",
+           "Post", "Age", "Salary", "Phone");
+
+    while ((row = mysql_fetch_row(result)) != NULL)
+    {
+        printf("%-5s %-20.20s %-8s %-25.25s %-22.22s %-5s %-10s %-12s\n",
+               row[0], row[1], row[2] ? row[2] : "",
+               row[3] ? row[3] : "", row[4] ? row[4] : "",
+               row[5] ? row[5] : "", row[6] ? row[6] : "",
+               row[7] ? row[7] : "");
+    }
+
+    mysql_free_result(result);
+}
+
+void searchEmployee()
+{
+    int id;
+    char query[100];
+
+    MYSQL_RES *result;
+    MYSQL_ROW row;
+
+    printf("Enter Employee ID: ");
+    scanf("%d", &id);
+    clearInput();
+
+    snprintf(query, sizeof(query),
+             "SELECT * FROM employee WHERE id = %d", id);
+
+    if (mysql_query(conn, query) != 0)
+    {
+        printf("Database error: %s\n", mysql_error(conn));
+        return;
+    }
+
+    result = mysql_store_result(conn);
+
+    if (result == NULL)
+        return;
+
+    row = mysql_fetch_row(result);
+
+    if (row == NULL)
+        printf("Employee not found!\n");
+    else
+        printEmployee(row);
+
+    mysql_free_result(result);
+}
+
+void updateEmployee()
+{
+    int id, field, value;
+    char input[100];
+    char escaped[201];
+    char query[500];
+
+    printf("Enter Employee ID to update: ");
+    scanf("%d", &id);
+    clearInput();
+
+    if (findEmployee(id) == -1)
+    {
+        printf("Employee not found!\n");
+        return;
+    }
+
+    do
+    {
+        printf("\n========== UPDATE EMPLOYEE ==========\n");
+        printf("1. Name\n");
+        printf("2. Department ID\n");
+        printf("3. Address\n");
+        printf("4. Post\n");
+        printf("5. Age\n");
+        printf("6. Salary\n");
+        printf("7. Phone\n");
+        printf("0. Done\n");
+
+        printf("Enter your choice: ");
+        scanf("%d", &field);
+        clearInput();
+
+        switch (field)
+        {
+            case 1:
+                printf("Enter New Name: ");
+                readLine(input, sizeof(input));
+
+                mysql_real_escape_string(conn, escaped,
+                                          input, strlen(input));
+
+                snprintf(query, sizeof(query),
+                         "UPDATE employee SET name = '%s' WHERE id = %d",
+                         escaped, id);
+                break;
+
+            case 2:
+                printf("Enter New Department ID: ");
+                scanf("%d", &value);
+                clearInput();
+
+                snprintf(query, sizeof(query),
+                         "UPDATE employee SET dept_id = %d WHERE id = %d",
+                         value, id);
+                break;
+
+            case 3:
+                printf("Enter New Address: ");
+                readLine(input, sizeof(input));
+
+                mysql_real_escape_string(conn, escaped,
+                                          input, strlen(input));
+
+                snprintf(query, sizeof(query),
+                         "UPDATE employee SET address = '%s' WHERE id = %d",
+                         escaped, id);
+                break;
+
+            case 4:
+                printf("Enter New Post: ");
+                readLine(input, sizeof(input));
+
+                mysql_real_escape_string(conn, escaped,
+                                          input, strlen(input));
+
+                snprintf(query, sizeof(query),
+                         "UPDATE employee SET post = '%s' WHERE id = %d",
+                         escaped, id);
+                break;
+
+            case 5:
+                printf("Enter New Age: ");
+                scanf("%d", &value);
+                clearInput();
+
+                snprintf(query, sizeof(query),
+                         "UPDATE employee SET age = %d WHERE id = %d",
+                         value, id);
+                break;
+
+            case 6:
+                printf("Enter New Salary: ");
+                scanf("%d", &value);
+                clearInput();
+
+                snprintf(query, sizeof(query),
+                         "UPDATE employee SET salary = %d WHERE id = %d",
+                         value, id);
+                break;
+
+            case 7:
+                printf("Enter New Phone: ");
+                readLine(input, sizeof(input));
+
+                mysql_real_escape_string(conn, escaped,
+                                          input, strlen(input));
+
+                snprintf(query, sizeof(query),
+                         "UPDATE employee SET phone = '%s' WHERE id = %d",
+                         escaped, id);
+                break;
+
+            case 0:
+                printf("Update completed!\n");
+                continue;
+
+            default:
+                printf("Invalid choice!\n");
+                continue;
+        }
+
+        if (mysql_query(conn, query) == 0)
+            printf("Employee details updated successfully!\n");
+        else
+            printf("Update failed: %s\n", mysql_error(conn));
+
+    } while (field != 0);
+
+    searchEmployeeById: ;
+
+    snprintf(query, sizeof(query),
+             "SELECT * FROM employee WHERE id = %d", id);
+
+    if (mysql_query(conn, query) == 0)
+    {
+        MYSQL_RES *result = mysql_store_result(conn);
+
+        if (result != NULL)
+        {
+            MYSQL_ROW row = mysql_fetch_row(result);
+
+            if (row != NULL)
+                printEmployee(row);
+
+            mysql_free_result(result);
+        }
+    }
+}
+
+void deleteEmployee()
+{
+    int id;
+    char query[100];
+
+    do
+    {
+        printf("\nEnter Employee ID to delete (0 to stop): ");
+        scanf("%d", &id);
+        clearInput();
+
+        if (id == 0)
+            break;
+
+        if (findEmployee(id) == -1)
+        {
+            printf("Employee not found!\n");
+            continue;
+        }
+
+        snprintf(query, sizeof(query),
+                 "DELETE FROM employee WHERE id = %d", id);
+
+        if (mysql_query(conn, query) == 0)
+            printf("Employee deleted successfully!\n");
+        else
+            printf("Delete failed: %s\n", mysql_error(conn));
+
+    } while (id != 0);
+}
+
 void employeeMenu()
 {
-    int choice, id, pos, i, field;
+    int choice;
 
     do
     {
@@ -118,241 +388,24 @@ void employeeMenu()
 
         switch (choice)
         {
-            // ADD EMPLOYEE
             case 1:
-
-                if (employeeCount >= MAX_EMPLOYEES)
-                {
-                    printf("Employee list is full!\n");
-                    break;
-                }
-
-                printf("Enter Employee ID: ");
-                scanf("%d", &id);
-                clearInput();
-
-                if (findEmployee(id) != -1)
-                {
-                    printf("Employee ID already exists!\n");
-                    break;
-                }
-
-                employees[employeeCount].id = id;
-
-                printf("Enter Name: ");
-                readLine(employees[employeeCount].name, 50);
-
-                printf("Enter Department ID: ");
-                scanf("%d", &employees[employeeCount].dept_id);
-                clearInput();
-
-                printf("Enter Address: ");
-                readLine(employees[employeeCount].address, 100);
-
-                printf("Enter Post: ");
-                readLine(employees[employeeCount].post, 30);
-
-                printf("Enter Age: ");
-                scanf("%d", &employees[employeeCount].age);
-                clearInput();
-
-                printf("Enter Salary: ");
-                scanf("%d", &employees[employeeCount].salary);
-                clearInput();
-
-                printf("Enter Phone Number: ");
-                readLine(employees[employeeCount].phone, 11);
-
-                employeeCount++;
-
-                printf("\nEmployee added successfully!\n");
+                addEmployee();
                 break;
 
-            // VIEW ALL EMPLOYEES
             case 2:
-
-                if (employeeCount == 0)
-                {
-                    printf("No employees found!\n");
-                    break;
-                }
-
-                printf("\n========== EMPLOYEE RECORDS ==========\n");
-
-                printf("%-5s %-20s %-8s %-25s %-22s %-5s %-10s %-12s\n",
-                       "ID", "Name", "Dept", "Address",
-                       "Post", "Age", "Salary", "Phone");
-
-                for (i = 0; i < employeeCount; i++)
-                {
-                    printf("%-5d %-20s %-8d %-25s %-22s %-5d %-10d %-12s\n",
-                           employees[i].id,
-                           employees[i].name,
-                           employees[i].dept_id,
-                           employees[i].address,
-                           employees[i].post,
-                           employees[i].age,
-                           employees[i].salary,
-                           employees[i].phone);
-                }
-
+                viewEmployees();
                 break;
 
-            // SEARCH EMPLOYEE
             case 3:
-
-                printf("Enter Employee ID: ");
-                scanf("%d", &id);
-                clearInput();
-
-                pos = findEmployee(id);
-
-                if (pos == -1)
-                {
-                    printf("Employee not found!\n");
-                }
-                else
-                {
-                    printf("\nEmployee Details:\n");
-                    printf("ID: %d\n", employees[pos].id);
-                    printf("Name: %s\n", employees[pos].name);
-                    printf("Department ID: %d\n", employees[pos].dept_id);
-                    printf("Address: %s\n", employees[pos].address);
-                    printf("Post: %s\n", employees[pos].post);
-                    printf("Age: %d\n", employees[pos].age);
-                    printf("Salary: %d\n", employees[pos].salary);
-                    printf("Phone: %s\n", employees[pos].phone);
-                }
-
+                searchEmployee();
                 break;
 
-            // UPDATE EMPLOYEE
             case 4:
-
-                printf("Enter Employee ID to update: ");
-                scanf("%d", &id);
-                clearInput();
-
-                pos = findEmployee(id);
-
-                if (pos == -1)
-                {
-                    printf("Employee not found!\n");
-                    break;
-                }
-
-                do
-                {
-                    printf("\n========== UPDATE EMPLOYEE ==========\n");
-                    printf("1. Name\n");
-                    printf("2. Department ID\n");
-                    printf("3. Address\n");
-                    printf("4. Post\n");
-                    printf("5. Age\n");
-                    printf("6. Salary\n");
-                    printf("7. Phone\n");
-                    printf("0. Done\n");
-
-                    printf("Enter your choice: ");
-                    scanf("%d", &field);
-                    clearInput();
-
-                    switch (field)
-                    {
-                        case 1:
-                            printf("Enter New Name: ");
-                            readLine(employees[pos].name, 50);
-                            break;
-
-                        case 2:
-                            printf("Enter New Department ID: ");
-                            scanf("%d", &employees[pos].dept_id);
-                            clearInput();
-                            break;
-
-                        case 3:
-                            printf("Enter New Address: ");
-                            readLine(employees[pos].address, 100);
-                            break;
-
-                        case 4:
-                            printf("Enter New Post: ");
-                            readLine(employees[pos].post, 30);
-                            break;
-
-                        case 5:
-                            printf("Enter New Age: ");
-                            scanf("%d", &employees[pos].age);
-                            clearInput();
-                            break;
-
-                        case 6:
-                            printf("Enter New Salary: ");
-                            scanf("%d", &employees[pos].salary);
-                            clearInput();
-                            break;
-
-                        case 7:
-                            printf("Enter New Phone: ");
-                            readLine(employees[pos].phone, 11);
-                            break;
-
-                        case 0:
-                            printf("Update completed!\n");
-                            break;
-
-                        default:
-                            printf("Invalid choice!\n");
-                    }
-
-                } while (field != 0);
-
-                printf("\nUpdated Employee Details:\n");
-                printf("ID: %d\n", employees[pos].id);
-                printf("Name: %s\n", employees[pos].name);
-                printf("Department ID: %d\n", employees[pos].dept_id);
-                printf("Address: %s\n", employees[pos].address);
-                printf("Post: %s\n", employees[pos].post);
-                printf("Age: %d\n", employees[pos].age);
-                printf("Salary: %d\n", employees[pos].salary);
-                printf("Phone: %s\n", employees[pos].phone);
-
+                updateEmployee();
                 break;
 
-            // DELETE EMPLOYEE
             case 5:
-
-                do
-                {
-                    printf("\nEnter Employee ID to delete (0 to stop): ");
-                    scanf("%d", &id);
-                    clearInput();
-
-                    if (id == 0)
-                    {
-                        break;
-                    }
-
-                    pos = findEmployee(id);
-
-                    if (pos == -1)
-                    {
-                        printf("Employee not found!\n");
-                    }
-                    else
-                    {
-                        for (i = pos; i < employeeCount - 1; i++)
-                        {
-                            employees[i] = employees[i + 1];
-                        }
-
-                        employeeCount--;
-
-                        printf("Employee deleted successfully!\n");
-                    }
-
-                } while (id != 0);
-
+                deleteEmployee();
                 break;
 
             case 0:
@@ -363,38 +416,5 @@ void employeeMenu()
                 printf("Invalid choice! Try again.\n");
         }
 
-        void clearInput(void) {
-    int c;
-    while ((c = getchar()) != '\n' && c != EOF) {
-    }
-}
-
-void readLine(char *buffer, int size) {
-    if (fgets(buffer, size, stdin) != NULL) {
-        buffer[strcspn(buffer, "\n")] = '\0';
-    }
-}
-
-int main(void) {
-    employeeMenu();
-    return 0;
-}
-
     } while (choice != 0);
 } 
-int main(void) {
-    employeeMenu();
-    return 0;
-}
-
-void clearInput(void) {
-    int c;
-    while ((c = getchar()) != '\n' && c != EOF) {
-    }
-}
-
-void readLine(char *buffer, int size) {
-    if (fgets(buffer, size, stdin) != NULL) {
-        buffer[strcspn(buffer, "\n")] = '\0';
-    }
-}
