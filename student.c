@@ -134,11 +134,11 @@ void addStudent()
         return;
     }
 
-    printf("Enter Year (1, 2 or 3): ");
+    printf("Enter Year (1, 2 , 3 or 4): ");
     scanf("%d", &student.year);
     clearInput();
 
-    if (student.year < 1 || student.year > 3)
+    if (student.year < 1 || student.year > 4)
     {
         printf("Invalid year!\n");
         return;
@@ -265,11 +265,11 @@ void updateStudent()
                 break;
 
             case 3:
-                printf("Enter New Year (1, 2 or 3): ");
+                printf("Enter New Year (1, 2, 3 or 4): ");
                 scanf("%d", &updated.year);
                 clearInput();
 
-                if (updated.year < 1 || updated.year > 3)
+                if (updated.year < 1 || updated.year > 4)
                 {
                     printf("Invalid year!\n");
                     updated = students[pos];
