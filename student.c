@@ -216,7 +216,7 @@ void searchStudent()
 
 void updateStudent()
 {
-    int id, pos, choice;
+    int id, pos, choice, valid;
     struct Student updated;
 
     printf("Enter Student ID to update: ");
@@ -245,7 +245,7 @@ void updateStudent()
 
         scanf("%d", &choice);
         clearInput();
-
+        valid = 1;
         switch (choice)
         {
             case 1:
@@ -260,6 +260,7 @@ void updateStudent()
                 if (!validStudentPhone(updated.phone))
                 {
                     printf("Invalid phone number!\n");
+                    valid = 0;
                     updated = students[pos];
                 }
                 break;
@@ -272,6 +273,7 @@ void updateStudent()
                 if (updated.year < 1 || updated.year > 4)
                 {
                     printf("Invalid year!\n");
+                    valid =0;
                     updated = students[pos];
                 }
                 break;
@@ -284,6 +286,7 @@ void updateStudent()
                 if (findCourse(updated.course_id) == -1)
                 {
                     printf("Course not found!\n");
+                    valid =0;
                     updated = students[pos];
                 }
                 break;
@@ -296,16 +299,22 @@ void updateStudent()
                 break;
         }
 
-        if (choice >= 1 && choice <= 4 && saveStudent(updated))
-        {
-            students[pos] = updated;
-            printf("Student updated successfully!\n");
-        }
-        else if (choice >= 1 && choice <= 4)
-        {
-            updated = students[pos];
-        }
-
+       if (choice >= 1 && choice <= 4 && valid)
+{
+    if (saveStudent(updated))
+    {
+        students[pos] = updated;
+        printf("Student updated successfully!\n");
+    }
+    else
+    {
+        updated = students[pos];
+    }
+}
+else if (choice >= 1 && choice <= 4)
+{
+    updated = students[pos];
+}
     } while (choice != 0);
 
     displayStudent(students[pos]);
