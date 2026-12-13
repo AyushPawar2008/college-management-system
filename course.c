@@ -19,7 +19,6 @@ int findCourse(int id)
         if (courses[i].id == id)
             return i;
     }
-
     return -1;
 }
 
