@@ -1,130 +1,170 @@
-#define MAX_COURSES 100
-
-struct Course {
-    int id;
-    char name[50];
-    int duration_months;
-    int fees;
-    int teacher_id;
-};
-
-struct Course courses[MAX_COURSES];
-int courseCount = 0;
-
 int findCourse(int id) {
-    for (int i = 0; i < courseCount; i++) {
-        if (courses[i].id == id) {
-            return i;
-        }
+    char query[100];
+
+    snprintf(query, sizeof(query),
+             "SELECT id FROM course WHERE id = %d", id);
+
+    if (mysql_query(conn, query) != 0) {
+        printf("Database error: %s\n", mysql_error(conn));
+        return -1;
     }
-    return -1;
+
+    MYSQL_RES *res = mysql_store_result(conn);
+
+    if (res == NULL) {
+        printf("Database error: %s\n", mysql_error(conn));
+        return -1;
+    }
+
+    int found = (mysql_num_rows(res) > 0);
+    mysql_free_result(res);
+
+    return found ? 0 : -1;
 }
+
 
 void loadCourses() {
     courseCount = 0;
 }
 
-void addCourse() {
-    struct Course course;
+void printCourse(MYSQL_ROW row) {
+    printf("\nID         : %s\n", row[0]);
+    printf("Name       : %s\n", row[1]);
+    printf("Duration   : %s months\n", row[2]);
+    printf("Fees       : %s\n", row[3]);
+    printf("Teacher ID : %s\n", row[4]);
+}
 
-    if (courseCount >= MAX_COURSES) {
-        printf("Course list is full.\n");
-        return;
-    }
+void addCourse() {
+    int id, duration, fees, teacher;
+    char name[50], escapedName[101];
+    char query[300];
 
     printf("Course ID: ");
-    scanf("%d", &course.id);
+    scanf("%d", &id);
     clearInput();
 
-    if (findCourse(course.id) != -1) {
-        printf("A course with ID %d already exists.\n", course.id);
+    if (findCourse(id) != -1) {
+        printf("A course with ID %d already exists.\n", id);
         return;
     }
 
     printf("Course name: ");
-    readLine(course.name, sizeof(course.name));
+    readLine(name, sizeof(name));
 
     printf("Duration (months): ");
-    scanf("%d", &course.duration_months);
+    scanf("%d", &duration);
     clearInput();
 
     printf("Fees: ");
-    scanf("%d", &course.fees);
+    scanf("%d", &fees);
     clearInput();
 
     printf("Teacher ID: ");
-    scanf("%d", &course.teacher_id);
+    scanf("%d", &teacher);
     clearInput();
 
-    if (findEmployee(course.teacher_id) == -1) {
-        printf("Teacher with ID %d not found.\n", course.teacher_id);
+    if (findEmployee(teacher) == -1) {
+        printf("Teacher with ID %d not found.\n", teacher);
         return;
     }
 
-    courses[courseCount] = course;
-    courseCount++;
+    mysql_real_escape_string(conn, escapedName, name, strlen(name));
 
-    printf("Course added successfully.\n");
-}
+    snprintf(query, sizeof(query),"INSERT INTO course (id, name, duration_months, fees, teacher_id) " "VALUES (%d, '%s', %d, %d, %d)",id, escapedName, duration, fees, teacher);
 
-void printCourse(struct Course *course) {
-    printf("ID         : %d\n", course->id);
-    printf("Name       : %s\n", course->name);
-    printf("Duration   : %d months\n", course->duration_months);
-    printf("Fees       : %d\n", course->fees);
-    printf("Teacher ID : %d\n", course->teacher_id);
+    if (mysql_query(conn, query) == 0) {
+        printf("Course added successfully.\n");
+    } else {
+        printf("Error adding course: %s\n", mysql_error(conn));
+    }
 }
 
 void printAllCourses() {
-    if (courseCount == 0) {
-        printf("No courses added yet.\n");
+    if (mysql_query(conn, "SELECT * FROM course") != 0) {
+        printf("Error: %s\n", mysql_error(conn));
         return;
     }
 
-    printf("%-8s %-20s %-12s %-10s %-10s\n",
-           "ID", "NAME", "DURATION", "FEES", "TEACHER ID");
+    MYSQL_RES *res = mysql_store_result(conn);
 
-    for (int i = 0; i < courseCount; i++) {
-        printf("%-8d %-20s %-12d %-10d %-10d\n",
-               courses[i].id,
-               courses[i].name,
-               courses[i].duration_months,
-               courses[i].fees,
-               courses[i].teacher_id);
+    if (res == NULL) {
+        printf("Error: %s\n", mysql_error(conn));
+        return;
     }
+
+    if (mysql_num_rows(res) == 0) {
+        printf("No courses added yet.\n");
+        mysql_free_result(res);
+        return;
+    }
+
+    printf("\n========== COURSE RECORDS ==========\n");
+    printf("%-8s %-20s %-15s %-12s %-12s\n",
+           "ID", "Name", "Duration", "Fees", "Teacher ID");
+
+    MYSQL_ROW row;
+
+    while ((row = mysql_fetch_row(res))) {
+        printf("%-8s %-20.20s %-15s %-12s %-12s\n",
+               row[0], row[1], row[2], row[3], row[4]);
+    }
+
+    mysql_free_result(res);
 }
 
 void searchCourse() {
-    int id, pos;
+    int id;
+    char query[100];
 
     printf("Enter course ID to search: ");
     scanf("%d", &id);
     clearInput();
 
-    pos = findCourse(id);
-    if (pos == -1) {
-        printf("Course with ID %d not found.\n", id);
+    snprintf(query, sizeof(query),
+             "SELECT * FROM course WHERE id = %d", id);
+
+    if (mysql_query(conn, query) != 0) {
+        printf("Error: %s\n", mysql_error(conn));
         return;
     }
-    printCourse(&courses[pos]);
+
+    MYSQL_RES *res = mysql_store_result(conn);
+
+    if (res == NULL) {
+        printf("Error: %s\n", mysql_error(conn));
+        return;
+    }
+
+    MYSQL_ROW row = mysql_fetch_row(res);
+
+    if (row == NULL) {
+        printf("Course with ID %d not found.\n", id);
+    } else {
+        printCourse(row);
+    }
+
+    mysql_free_result(res);
 }
 
 void updateCourse() {
-    int id, pos, choice, teacher;
+    int id, choice, value;
+    char name[50], escapedName[101];
+    char query[300];
 
     printf("Enter course ID to update: ");
     scanf("%d", &id);
     clearInput();
 
-    pos = findCourse(id);
-    if (pos == -1) {
+    if (findCourse(id) == -1) {
         printf("Course with ID %d not found.\n", id);
         return;
     }
 
     do {
         printf("\nUpdate course ID %d:\n", id);
-        printf("1. Name\n2. Duration (months)\n3. Fees\n4. Teacher ID\n0. Done\n");
+        printf("1. Name\n2. Duration (months)\n");
+        printf("3. Fees\n4. Teacher ID\n0. Done\n");
         printf("Enter your choice: ");
         scanf("%d", &choice);
         clearInput();
@@ -132,74 +172,114 @@ void updateCourse() {
         switch (choice) {
             case 1:
                 printf("Course name: ");
-                readLine(courses[pos].name, sizeof(courses[pos].name));
+                readLine(name, sizeof(name));
+
+                mysql_real_escape_string(
+                    conn, escapedName, name, strlen(name));
+
+                snprintf(query, sizeof(query),
+                         "UPDATE course SET name = '%s' WHERE id = %d",
+                         escapedName, id);
                 break;
+
             case 2:
                 printf("Duration (months): ");
-                scanf("%d", &courses[pos].duration_months);
+                scanf("%d", &value);
                 clearInput();
+
+                snprintf(query, sizeof(query),
+                         "UPDATE course SET duration_months = %d WHERE id = %d",
+                         value, id);
                 break;
+
             case 3:
                 printf("Fees: ");
-                scanf("%d", &courses[pos].fees);
+                scanf("%d", &value);
                 clearInput();
+
+                snprintf(query, sizeof(query),
+                         "UPDATE course SET fees = %d WHERE id = %d",
+                         value, id);
                 break;
+
             case 4:
                 printf("Teacher ID: ");
-                scanf("%d", &teacher);
+                scanf("%d", &value);
                 clearInput();
-                if (findEmployee(teacher) == -1)
-                    printf("Teacher with ID %d not found.\n", teacher);
-                else
-                    courses[pos].teacher_id = teacher;
+
+                if (findEmployee(value) == -1) {
+                    printf("Teacher with ID %d not found.\n", value);
+                    continue;
+                }
+
+                snprintf(query, sizeof(query),
+                         "UPDATE course SET teacher_id = %d WHERE id = %d",
+                         value, id);
                 break;
+
             case 0:
                 printf("Update finished.\n");
-                break;
+                continue;
+
             default:
                 printf("Invalid choice. Please try again.\n");
+                continue;
         }
-        
+
+        if (mysql_query(conn, query) == 0) {
+            printf("Course updated successfully.\n");
+        } else {
+            printf("Error updating course: %s\n", mysql_error(conn));
+        }
+
     } while (choice != 0);
 
     printf("\nUpdated course:\n");
-    printCourse(&courses[pos]);
+
+    snprintf(query, sizeof(query),"SELECT * FROM course WHERE id = %d", id);
+
+    if (mysql_query(conn, query) == 0) {
+        MYSQL_RES *res = mysql_store_result(conn);
+
+        if (res != NULL) {
+            MYSQL_ROW row = mysql_fetch_row(res);
+
+            if (row != NULL) {
+                printCourse(row);
+            }
+
+            mysql_free_result(res);
+        }
+    }
 }
 
-void deleteCourse() {
-    int choice, id, pos;
+void deleteCourse()
+{
+    int id;
 
-    do {
-        printf("\n1. Delete a course\n0. Exit\n");
-        printf("Enter your choice: ");
-        scanf("%d", &choice);
+    while (1)
+    {
+        printf("\nEnter Course ID to delete (0 to exit): ");
+        scanf("%d", &id);
         clearInput();
 
-        switch (choice) {
-            case 1:
-                printf("Enter course ID to delete: ");
-                scanf("%d", &id);
-                clearInput();
+        if (id == 0)
+            break;
 
-                pos = findCourse(id);
-                if (pos == -1) {
-                    printf("Course with ID %d not found.\n", id);
-                    break;
-                }
-
-                for (int i = pos; i < courseCount - 1; i++) {
-                    courses[i] = courses[i + 1];
-                }
-                courseCount--;
-                printf("Course with ID %d deleted successfully.\n", id);
-                break;
-            case 0:
-                printf("Exiting delete...\n");
-                break;
-            default:
-                printf("Invalid choice. Please try again.\n");
+        if (findCourse(id) == -1)
+        {
+            printf("Course not found!\n");
+            continue;
         }
-    } while (choice != 0);
+
+        char query[200];
+        sprintf(query, "DELETE FROM course WHERE id = %d", id);
+
+        if (mysql_query(conn, query) == 0)
+            printf("Course deleted successfully!\n");
+        else
+            printf("Error deleting course: %s\n", mysql_error(conn));
+    }
 }
 
 void courseMenu() {
