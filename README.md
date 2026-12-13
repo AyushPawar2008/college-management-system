@@ -143,8 +143,6 @@ Make sure the required MySQL DLL is available when running the application.
 
 ## SCREENSHOTS
 
-## SCREENSHOTS
-
 ### 1. Main Administration Menu
 ![Main Administration Menu](screenshots/Administrative-Menu.jpeg)
 
